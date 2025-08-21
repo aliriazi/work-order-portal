@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: workorders
+    ports: ["5432:5432"]
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro 
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql+psycopg://user:pass@db:5432/workorders
+    depends_on: [db]
+    ports: ["8000:8000"]
+
+  web:
+    build: ./web
+    depends_on: [api]
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:
+
